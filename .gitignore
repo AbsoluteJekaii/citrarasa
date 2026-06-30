@@ -1,6 +1,5 @@
 __pycache__/
 *.pyc
-*.h5
 database/foodlens.db
 static/uploads/*
 !static/uploads/.gitkeep
