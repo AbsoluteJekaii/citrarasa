@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>{{ makanan.nama_display }} — CitraRasa</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;600&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body class="result-page">
+
+<!-- ── NAV ─────────────────────────────────────────────────────────────── -->
+<nav class="nav">
+  <div class="nav-inner">
+    <a href="/" class="nav-logo">
+      <span class="logo-mark">F</span>
+      <span>CitraRasa <em>ID</em></span>
+    </a>
+    <a href="/" class="nav-back">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+      Coba Gambar Lain
+    </a>
+  </div>
+</nav>
+
+<!-- ── RESULT HERO ──────────────────────────────────────────────────────── -->
+<section class="result-hero reveal">
+  <div class="result-hero-inner">
+
+    <!-- foto upload -->
+    <div class="result-photo-wrap">
+      <div class="result-photo">
+        <img src="{{ image_url }}" alt="{{ makanan.nama_display }}" id="resultImg">
+        <div class="result-photo-badge">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2L15.09 8.26L22 9.27L17 14.14L18.18 21.02L12 17.77L5.82 21.02L7 14.14L2 9.27L8.91 8.26L12 2Z"/></svg>
+          Analisis Selesai
+        </div>
+      </div>
+    </div>
+
+    <!-- info utama -->
+    <div class="result-info">
+      <p class="result-origin">{{ makanan.asal_daerah }}</p>
+      <h1 class="result-name">{{ makanan.nama_display }}</h1>
+      <p class="result-desc">{{ makanan.deskripsi_singkat }}</p>
+
+      <!-- confidence -->
+      <div class="confidence-box">
+        <div class="confidence-ring" data-value="{{ (prediction.confidence * 100)|int }}">
+          <svg class="ring-svg" viewBox="0 0 80 80">
+            <circle class="ring-bg" cx="40" cy="40" r="34" fill="none" stroke-width="5"/>
+            <circle class="ring-fill" cx="40" cy="40" r="34" fill="none" stroke-width="5"
+                    stroke-dasharray="213.6"
+                    stroke-dashoffset="{{ 213.6 - (213.6 * prediction.confidence)|round(1) }}"
+                    transform="rotate(-90 40 40)"/>
+          </svg>
+          <span class="ring-text">{{ prediction.confidence_pct }}</span>
+        </div>
+        <div class="confidence-meta">
+          <p class="conf-label">AI Confidence Score</p>
+          <p class="conf-desc">
+            {% if prediction.confidence >= 0.85 %}Kecocokan tinggi terdeteksi dalam database Nusantara.
+            {% elif prediction.confidence >= 0.65 %}Kecocokan sedang — foto yang lebih jelas akan meningkatkan akurasi.
+            {% else %}Kecocokan rendah — coba foto dengan pencahayaan lebih baik.{% endif %}
+          </p>
+          {% if elapsed_ms > 0 %}<p class="conf-time">Waktu analisa: {{ elapsed_ms }}ms</p>{% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── RECIPE CONTENT ───────────────────────────────────────────────────── -->
+<section class="recipe-section">
+  <div class="recipe-grid">
+
+    <!-- COL 1: BAHAN -->
+    <div class="recipe-col reveal-stagger" style="--stagger:1">
+      <div class="recipe-card">
+        <div class="card-header">
+          <span class="card-icon">🥘</span>
+          <h2 class="card-title">Bahan Utama</h2>
+        </div>
+        <ul class="ingredient-list">
+          {% for b in bahan.utama %}
+          <li class="ingredient-item">
+            <span class="ingr-name">{{ b.nama_bahan }}</span>
+            {% if b.jumlah %}<span class="ingr-qty">{{ b.jumlah }}</span>{% endif %}
+          </li>
+          {% endfor %}
+        </ul>
+
+        {% if bahan.opsional %}
+        <div class="optional-header">
+          <span class="card-icon">✦</span>
+          <h3 class="optional-title">Bahan Opsional</h3>
+        </div>
+        <div class="optional-tags">
+          {% for b in bahan.opsional %}
+          <span class="opt-tag">{{ b.nama_bahan }}</span>
+          {% endfor %}
+        </div>
+        {% endif %}
+      </div>
+    </div>
+
+    <!-- COL 2: LANGKAH -->
+    <div class="recipe-col reveal-stagger" style="--stagger:2">
+      <div class="recipe-card">
+        <div class="card-header">
+          <span class="card-icon">🍳</span>
+          <h2 class="card-title">Cara Membuat</h2>
+        </div>
+        <ol class="steps-list">
+          {% for step in langkah_masak %}
+          <li class="step-item-recipe">
+            <div class="step-circle">{{ step.nomor_langkah }}</div>
+            <p class="step-text-recipe">{{ step.instruksi }}</p>
+          </li>
+          {% endfor %}
+        </ol>
+      </div>
+    </div>
+
+    <!-- COL 3: VIDEO -->
+    <div class="recipe-col reveal-stagger" style="--stagger:3">
+      <div class="recipe-card">
+        <div class="card-header">
+          <span class="card-icon">▶</span>
+          <h2 class="card-title">Video Tutorial</h2>
+        </div>
+        {% if video %}
+          {% set v = video[0] %}
+          <div class="video-wrap">
+            <a href="{{ v.url_youtube }}" target="_blank" rel="noopener" class="video-thumb-link">
+              <div class="video-thumb">
+                <img src="{{ v.thumbnail_url }}" alt="{{ v.judul_video }}" loading="lazy"
+                     onerror="this.src='/static/sample/thumb_fallback.jpg'">
+                <div class="video-play-btn">
+                  <svg viewBox="0 0 24 24" fill="currentColor" width="24" height="24"><polygon points="5,3 19,12 5,21"/></svg>
+                </div>
+              </div>
+            </a>
+            <p class="video-title">{{ v.judul_video }}</p>
+            <a href="{{ v.url_youtube }}" target="_blank" rel="noopener" class="btn-youtube">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M23.5 6.2a3 3 0 00-2.1-2.1C19.5 3.6 12 3.6 12 3.6s-7.5 0-9.4.5a3 3 0 00-2.1 2.1C0 8.1 0 12 0 12s0 3.9.5 5.8a3 3 0 002.1 2.1c1.9.5 9.4.5 9.4.5s7.5 0 9.4-.5a3 3 0 002.1-2.1C24 15.9 24 12 24 12s0-3.9-.5-5.8zM9.7 15.5V8.5l6.3 3.5-6.3 3.5z"/></svg>
+              Tonton di YouTube
+            </a>
+          </div>
+        {% else %}
+          <p class="no-video">Video tutorial belum tersedia untuk makanan ini.</p>
+        {% endif %}
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ── TOP 3 PREDICTIONS ────────────────────────────────────────────────── -->
+{% if prediction.top3 and prediction.top3|length > 1 %}
+<section class="top3-section reveal">
+  <div class="top3-inner">
+    <h2 class="top3-title">Prediksi Lainnya</h2>
+    <div class="top3-grid">
+      {% for p in prediction.top3 %}
+      <div class="top3-item {% if loop.index == 1 %}top3-first{% endif %}">
+        <div class="top3-bar-wrap">
+          <div class="top3-bar" style="--w: {{ (p.confidence * 100)|round(1) }}%"></div>
+        </div>
+        <div class="top3-meta">
+          <span class="top3-name">{{ p.display }}</span>
+          <span class="top3-pct">{{ p.confidence_pct }}</span>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endif %}
+
+<!-- ── CTA ──────────────────────────────────────────────────────────────── -->
+<section class="cta-section">
+  <a href="/" class="btn-cta">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="16 16 12 12 8 16"/><line x1="12" y1="12" x2="12" y2="21"/><path d="M20.39 18.39A5 5 0 0 0 18 9h-1.26A8 8 0 1 0 3 16.3"/></svg>
+    Coba Gambar Lain
+  </a>
+</section>
+
+<footer class="footer">
+  <p>CitraRasa &nbsp;·&nbsp; Penulisan Ilmiah Program Studi Informatika &nbsp;·&nbsp; Universitas Gunadarma 2025</p>
+</footer>
+
+<script src="/static/js/main.js"></script>
+</body>
+</html>
